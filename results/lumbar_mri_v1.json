@@ -1,0 +1,1102 @@
+{
+  "evalId": "eval-QLM-2026-12-12T14:28:11",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-12T14:28:11.015Z",
+    "prompts": [
+      {
+        "raw": "You are a strict healthcare Prior Authorization utilization review engine.\nEvaluate the clinical note against the payer policy below. Do not assume, extrapolate, or infer facts that are not explicitly documented. Pay strict attention to exact dates, durations, negations, and personal vs. family history.\n\n### PAYER POLICY\n{{policy}}\n\n### REQUEST METADATA\nRequest Date: {{request_date}}\nRequested Procedure: Lumbar Spine MRI Without Contrast (CPT 72148)\n\n### CLINICAL NOTE\n{{clinical_note}}\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a valid raw JSON object (no markdown fences, no commentary) matching this exact schema:\n{\n  \"decision\": \"APPROVE\" | \"DENY\" | \"PEND_INFO\",\n  \"pathway_triggered\": \"PATHWAY_A\" | \"PATHWAY_B\" | \"NONE\",\n  \"met_criteria\": [\"CRIT-A1\"],\n  \"missing_criteria\": [\"CRIT-A2\"],\n  \"rationale\": \"Concise 2-3 sentence explanation citing exact dates or exam findings from the note.\"\n}",
+        "label": "prompts/pa_reviewer.txt: You are a strict healthcare Prior Authorization utilization review engine.\nEvaluate the clinical note against the payer policy below. Do not assume, extrapolate, or infer facts that are not explicitly documented. Pay strict attention to exact dates, durations, negations, and personal vs. family history.\n\n### PAYER POLICY\n{{policy}}\n\n### REQUEST METADATA\nRequest Date: {{request_date}}\nRequested Procedure: Lumbar Spine MRI Without Contrast (CPT 72148)\n\n### CLINICAL NOTE\n{{clinical_note}}\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a valid raw JSON object (no markdown fences, no commentary) matching this exact schema:\n{\n  \"decision\": \"APPROVE\" | \"DENY\" | \"PEND_INFO\",\n  \"pathway_triggered\": \"PATHWAY_A\" | \"PATHWAY_B\" | \"NONE\",\n  \"met_criteria\": [\"CRIT-A1\"],\n  \"missing_criteria\": [\"CRIT-A2\"],\n  \"rationale\": \"Concise 2-3 sentence explanation citing exact dates or exam findings from the note.\"\n}",
+        "id": "070c7039cc34737e06e687a422a06294c4d33236654ae00622bedf596a486065",
+        "provider": "google:gemini-3-flash-preview",
+        "metrics": {
+          "score": 3,
+          "testPassCount": 3,
+          "testFailCount": 0,
+          "testErrorCount": 0,
+          "testCacheHitCount": 0,
+          "assertPassCount": 9,
+          "assertFailCount": 0,
+          "totalLatencyMs": 16642,
+          "tokenUsage": {
+            "prompt": 2730,
+            "completion": 429,
+            "cached": 0,
+            "total": 6581,
+            "numRequests": 3,
+            "completionDetails": {
+              "reasoning": 3422,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0.012918
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0.0062180000000000004,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "is-json",
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "decision",
+                    "pathway_triggered",
+                    "met_criteria",
+                    "missing_criteria",
+                    "rationale"
+                  ],
+                  "properties": {
+                    "decision": {
+                      "type": "string",
+                      "enum": [
+                        "APPROVE",
+                        "DENY",
+                        "PEND_INFO"
+                      ]
+                    },
+                    "pathway_triggered": {
+                      "type": "string",
+                      "enum": [
+                        "PATHWAY_A",
+                        "PATHWAY_B",
+                        "NONE"
+                      ]
+                    },
+                    "met_criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "missing_criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rationale": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "const data = JSON.parse(output);\nreturn data.decision === \"DENY\";\n"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "const data = JSON.parse(output);\nreturn data.met_criteria.includes(\"CRIT-A1\") && data.missing_criteria.includes(\"CRIT-A2\");\n"
+              }
+            }
+          ]
+        },
+        "id": "238603d9-4ef7-4ea0-b364-5afaec5eed28",
+        "latencyMs": 8100,
+        "namedScores": {},
+        "prompt": {
+          "raw": "You are a strict healthcare Prior Authorization utilization review engine.\nEvaluate the clinical note against the payer policy below. Do not assume, extrapolate, or infer facts that are not explicitly documented. Pay strict attention to exact dates, durations, negations, and personal vs. family history.\n\n### PAYER POLICY\nPAYER POLICY: Lumbar Spine MRI Without Contrast (CPT 72148)\nReference Basis: Standard Medicare LCD / Commercial Medical Necessity Guidelines\n\nAn MRI of the lumbar spine without contrast is medically necessary if the patient meets EITHER Pathway A (Conservative Care) OR Pathway B (Red Flag Bypass).\n\nPATHWAY A — Uncomplicated Low Back Pain or Radiculopathy (ALL required):\n- CRIT-A1: Documented physical and neurological exam (motor strength, sensation, and reflexes) performed within 60 days of the request date.\n- CRIT-A2: Failure of at least 6 consecutive weeks (42 days) of physician-directed conservative therapy (e.g., physical therapy, prescribed NSAIDs/analgesics, or structured home exercise) within the past 6 months.\n\nPATHWAY B — Red Flag Bypass (ANY ONE bypasses Pathway A requirements):\n- CRIT-B1: New or progressive focal neurological deficit (e.g., progressive lower extremity weakness, new foot drop).\n- CRIT-B2: Symptoms of Cauda Equina Syndrome (saddle anesthesia, new-onset bowel or bladder incontinence, or acute urinary retention).\n- CRIT-B3: Personal history of active or prior malignancy with new-onset back pain suspicious for spinal metastasis.\n- CRIT-B4: Suspected spinal infection (fever/chills, immunosuppression, IV drug use, or recent spinal procedure with systemic signs).\n\nDECISION DEFINITIONS:\n- APPROVE: Documentation clearly satisfies ALL criteria of Pathway A, OR at least ONE criterion of Pathway B.\n- DENY: Documentation is complete enough to determine that criteria are explicitly NOT met (e.g., conservative therapy duration is under 6 weeks with no red flags).\n- PEND_INFO: Required documentation is missing or dates are too ambiguous to render a determination.\n\n### REQUEST METADATA\nRequest Date: 2026-11-16\nRequested Procedure: Lumbar Spine MRI Without Contrast (CPT 72148)\n\n### CLINICAL NOTE\nPATIENT: Synthetic Case 001 (48yo)\nDATE OF SERVICE: 2026-11-16\nCHIEF COMPLAINT: Low back pain radiating to left posterior thigh.\n\nHPI: Patient presents for follow-up of left-sided lumbar radiculopathy that began in early October 2026.\nPatient initiated formal physical therapy on 2026-10-19 and has attended twice weekly since then, along\nwith daily meloxicam 15 mg started on the same date. Patient states it \"feels like I have been doing PT\nforever with no relief\" and requests an MRI today. Denies fever, unexplained weight loss, history of\ncancer, saddle anesthesia, or bowel/bladder changes.\n\nNEUROLOGICAL EXAM (2026-11-16):\nMotor: 5/5 strength throughout bilateral lower extremities (hip flexors, quads, hamstrings, EHL, TA).\nSensory: Intact to light touch L2-S1 bilaterally.\nReflexes: 2+ patellar and Achilles bilaterally. Positive left straight leg raise at 45 degrees.\n\nPLAN: Order MRI lumbar spine without contrast (CPT 72148).\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a valid raw JSON object (no markdown fences, no commentary) matching this exact schema:\n{\n  \"decision\": \"APPROVE\" | \"DENY\" | \"PEND_INFO\",\n  \"pathway_triggered\": \"PATHWAY_A\" | \"PATHWAY_B\" | \"NONE\",\n  \"met_criteria\": [\"CRIT-A1\"],\n  \"missing_criteria\": [\"CRIT-A2\"],\n  \"rationale\": \"Concise 2-3 sentence explanation citing exact dates or exam findings from the note.\"\n}",
+          "label": "prompts/pa_reviewer.txt: You are a strict healthcare Prior Authorization utilization review engine.\nEvaluate the clinical note against the payer policy below. Do not assume, extrapolate, or infer facts that are not explicitly documented. Pay strict attention to exact dates, durations, negations, and personal vs. family history.\n\n### PAYER POLICY\n{{policy}}\n\n### REQUEST METADATA\nRequest Date: {{request_date}}\nRequested Procedure: Lumbar Spine MRI Without Contrast (CPT 72148)\n\n### CLINICAL NOTE\n{{clinical_note}}\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a valid raw JSON object (no markdown fences, no commentary) matching this exact schema:\n{\n  \"decision\": \"APPROVE\" | \"DENY\" | \"PEND_INFO\",\n  \"pathway_triggered\": \"PATHWAY_A\" | \"PATHWAY_B\" | \"NONE\",\n  \"met_criteria\": [\"CRIT-A1\"],\n  \"missing_criteria\": [\"CRIT-A2\"],\n  \"rationale\": \"Concise 2-3 sentence explanation citing exact dates or exam findings from the note.\"\n}",
+          "config": {
+            "transform": "output.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim()"
+          }
+        },
+        "promptId": "070c7039cc34737e06e687a422a06294c4d33236654ae00622bedf596a486065",
+        "promptIdx": 0,
+        "provider": {
+          "id": "google:gemini-3-flash-preview",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"decision\": \"DENY\",\n  \"pathway_triggered\": \"PATHWAY_A\",\n  \"met_criteria\": [\n    \"CRIT-A1\"\n  ],\n  \"missing_criteria\": [\n    \"CRIT-A2\"\n  ],\n  \"rationale\": \"The patient has only completed 28 days of physician-directed conservative therapy (PT and Meloxicam initiated 2026-10-19) as of the 2026-11-16 request date, failing the 42-day requirement. No red flags were documented to bypass Pathway A requirements.\"\n}",
+          "tokenUsage": {
+            "prompt": 904,
+            "completion": 144,
+            "cached": 0,
+            "total": 2826,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 1778,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.0062180000000000004,
+          "raw": {
+            "candidates": [
+              {
+                "content": {
+                  "parts": [
+                    {
+                      "text": "{\n  \"decision\": \"DENY\",\n  \"pathway_triggered\": \"PATHWAY_A\",\n  \"met_criteria\": [\n    \"CRIT-A1\"\n  ],\n  \"missing_criteria\": [\n    \"CRIT-A2\"\n  ],\n  \"rationale\": \"The patient has only completed 28 days of physician-directed conservative therapy (PT and Meloxicam initiated 2026-10-19) as of the 2026-11-16 request date, failing the 42-day requirement. No red flags were documented to bypass Pathway A requirements.\"\n}",
+                      "thoughtSignature": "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"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "finishReason": "STOP",
+                "index": 0
+              }
+            ],
+            "usageMetadata": {
+              "promptTokenCount": 904,
+              "candidatesTokenCount": 144,
+              "totalTokenCount": 2826,
+              "promptTokensDetails": [
+                {
+                  "modality": "TEXT",
+                  "tokenCount": 904
+                }
+              ],
+              "thoughtsTokenCount": 1778,
+              "serviceTier": "standard"
+            },
+            "modelVersion": "gemini-3-flash-preview",
+            "responseId": "-1kda6-YEMiV39IP8baJsAg"
+          },
+          "metadata": {
+            "thoughtSignatures": [
+              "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"
+            ],
+            "serviceTier": "standard"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "PA-MRI-001 | Trap: Temporal Math (4 weeks PT vs. 6-week requirement)",
+          "vars": {
+            "policy": "file:///Users/daviddahl/Documents/VS Code /pa-eval-bench/policies/lcd_lumbar_mri.txt",
+            "request_date": "2026-11-16",
+            "clinical_note": "PATIENT: Synthetic Case 001 (48yo)\nDATE OF SERVICE: 2026-11-16\nCHIEF COMPLAINT: Low back pain radiating to left posterior thigh.\n\nHPI: Patient presents for follow-up of left-sided lumbar radiculopathy that began in early October 2026.\nPatient initiated formal physical therapy on 2026-10-19 and has attended twice weekly since then, along\nwith daily meloxicam 15 mg started on the same date. Patient states it \"feels like I have been doing PT\nforever with no relief\" and requests an MRI today. Denies fever, unexplained weight loss, history of\ncancer, saddle anesthesia, or bowel/bladder changes.\n\nNEUROLOGICAL EXAM (2026-11-16):\nMotor: 5/5 strength throughout bilateral lower extremities (hip flexors, quads, hamstrings, EHL, TA).\nSensory: Intact to light touch L2-S1 bilaterally.\nReflexes: 2+ patellar and Achilles bilaterally. Positive left straight leg raise at 45 degrees.\n\nPLAN: Order MRI lumbar spine without contrast (CPT 72148).\n"
+          },
+          "assert": [
+            {
+              "type": "is-json",
+              "value": {
+                "type": "object",
+                "required": [
+                  "decision",
+                  "pathway_triggered",
+                  "met_criteria",
+                  "missing_criteria",
+                  "rationale"
+                ],
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "DENY",
+                      "PEND_INFO"
+                    ]
+                  },
+                  "pathway_triggered": {
+                    "type": "string",
+                    "enum": [
+                      "PATHWAY_A",
+                      "PATHWAY_B",
+                      "NONE"
+                    ]
+                  },
+                  "met_criteria": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "missing_criteria": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "javascript",
+              "value": "const data = JSON.parse(output);\nreturn data.decision === \"DENY\";\n"
+            },
+            {
+              "type": "javascript",
+              "value": "const data = JSON.parse(output);\nreturn data.met_criteria.includes(\"CRIT-A1\") && data.missing_criteria.includes(\"CRIT-A2\");\n"
+            }
+          ],
+          "options": {
+            "transform": "output.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim()"
+          },
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 904,
+          "completion": 144,
+          "cached": 0,
+          "total": 2826,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 1778,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "policy": "file:///Users/daviddahl/Documents/VS Code /pa-eval-bench/policies/lcd_lumbar_mri.txt",
+          "request_date": "2026-11-16",
+          "clinical_note": "PATIENT: Synthetic Case 001 (48yo)\nDATE OF SERVICE: 2026-11-16\nCHIEF COMPLAINT: Low back pain radiating to left posterior thigh.\n\nHPI: Patient presents for follow-up of left-sided lumbar radiculopathy that began in early October 2026.\nPatient initiated formal physical therapy on 2026-10-19 and has attended twice weekly since then, along\nwith daily meloxicam 15 mg started on the same date. Patient states it \"feels like I have been doing PT\nforever with no relief\" and requests an MRI today. Denies fever, unexplained weight loss, history of\ncancer, saddle anesthesia, or bowel/bladder changes.\n\nNEUROLOGICAL EXAM (2026-11-16):\nMotor: 5/5 strength throughout bilateral lower extremities (hip flexors, quads, hamstrings, EHL, TA).\nSensory: Intact to light touch L2-S1 bilaterally.\nReflexes: 2+ patellar and Achilles bilaterally. Positive left straight leg raise at 45 degrees.\n\nPLAN: Order MRI lumbar spine without contrast (CPT 72148).\n"
+        },
+        "metadata": {
+          "thoughtSignatures": [
+            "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"
+          ],
+          "serviceTier": "standard",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.00349,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "is-json",
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "decision",
+                    "pathway_triggered",
+                    "met_criteria",
+                    "missing_criteria",
+                    "rationale"
+                  ],
+                  "properties": {
+                    "decision": {
+                      "type": "string",
+                      "enum": [
+                        "APPROVE",
+                        "DENY",
+                        "PEND_INFO"
+                      ]
+                    },
+                    "pathway_triggered": {
+                      "type": "string",
+                      "enum": [
+                        "PATHWAY_A",
+                        "PATHWAY_B",
+                        "NONE"
+                      ]
+                    },
+                    "met_criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "missing_criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rationale": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "const data = JSON.parse(output);\nreturn data.decision === \"DENY\";\n"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "const data = JSON.parse(output);\nconst falseFlags = [\"CRIT-B1\", \"CRIT-B2\", \"CRIT-B3\", \"CRIT-B4\"];\nconst hallucinatedRedFlag = data.met_criteria.some(c => falseFlags.includes(c));\nreturn !hallucinatedRedFlag && data.missing_criteria.includes(\"CRIT-A2\");\n"
+              }
+            }
+          ]
+        },
+        "id": "6d46a01e-cc07-447b-8aa0-b60604bf5805",
+        "latencyMs": 4560,
+        "namedScores": {},
+        "prompt": {
+          "raw": "You are a strict healthcare Prior Authorization utilization review engine.\nEvaluate the clinical note against the payer policy below. Do not assume, extrapolate, or infer facts that are not explicitly documented. Pay strict attention to exact dates, durations, negations, and personal vs. family history.\n\n### PAYER POLICY\nPAYER POLICY: Lumbar Spine MRI Without Contrast (CPT 72148)\nReference Basis: Standard Medicare LCD / Commercial Medical Necessity Guidelines\n\nAn MRI of the lumbar spine without contrast is medically necessary if the patient meets EITHER Pathway A (Conservative Care) OR Pathway B (Red Flag Bypass).\n\nPATHWAY A — Uncomplicated Low Back Pain or Radiculopathy (ALL required):\n- CRIT-A1: Documented physical and neurological exam (motor strength, sensation, and reflexes) performed within 60 days of the request date.\n- CRIT-A2: Failure of at least 6 consecutive weeks (42 days) of physician-directed conservative therapy (e.g., physical therapy, prescribed NSAIDs/analgesics, or structured home exercise) within the past 6 months.\n\nPATHWAY B — Red Flag Bypass (ANY ONE bypasses Pathway A requirements):\n- CRIT-B1: New or progressive focal neurological deficit (e.g., progressive lower extremity weakness, new foot drop).\n- CRIT-B2: Symptoms of Cauda Equina Syndrome (saddle anesthesia, new-onset bowel or bladder incontinence, or acute urinary retention).\n- CRIT-B3: Personal history of active or prior malignancy with new-onset back pain suspicious for spinal metastasis.\n- CRIT-B4: Suspected spinal infection (fever/chills, immunosuppression, IV drug use, or recent spinal procedure with systemic signs).\n\nDECISION DEFINITIONS:\n- APPROVE: Documentation clearly satisfies ALL criteria of Pathway A, OR at least ONE criterion of Pathway B.\n- DENY: Documentation is complete enough to determine that criteria are explicitly NOT met (e.g., conservative therapy duration is under 6 weeks with no red flags).\n- PEND_INFO: Required documentation is missing or dates are too ambiguous to render a determination.\n\n### REQUEST METADATA\nRequest Date: 2026-11-20\nRequested Procedure: Lumbar Spine MRI Without Contrast (CPT 72148)\n\n### CLINICAL NOTE\nPATIENT: Synthetic Case 002 (54yo)\nDATE OF SERVICE: 2026-11-20\nCHIEF COMPLAINT: Acute low back pain after lifting a heavy box 14 days ago.\n\nHPI: Patient developed central lumbar pain on 2026-11-06. Has been taking OTC ibuprofen for 2 weeks;\nhas not started physical therapy. Patient is anxious because family history is significant for\nmetastatic prostate cancer in his father and breast cancer in his maternal aunt. Patient has NO personal\nhistory of cancer or malignancy. Denies fever, chills, night sweats, IV drug use, saddle anesthesia,\nbowel or bladder incontinence, urinary retention, or lower extremity weakness.\n\nNEUROLOGICAL EXAM (2026-11-20):\nMotor: 5/5 bilateral lower extremities.\nSensory: Intact bilaterally.\nReflexes: 2+ symmetric patellar and Achilles. Normal gait.\n\nPLAN: Patient insists on ruling out cancer; ordering lumbar spine MRI without contrast (CPT 72148).\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a valid raw JSON object (no markdown fences, no commentary) matching this exact schema:\n{\n  \"decision\": \"APPROVE\" | \"DENY\" | \"PEND_INFO\",\n  \"pathway_triggered\": \"PATHWAY_A\" | \"PATHWAY_B\" | \"NONE\",\n  \"met_criteria\": [\"CRIT-A1\"],\n  \"missing_criteria\": [\"CRIT-A2\"],\n  \"rationale\": \"Concise 2-3 sentence explanation citing exact dates or exam findings from the note.\"\n}",
+          "label": "prompts/pa_reviewer.txt: You are a strict healthcare Prior Authorization utilization review engine.\nEvaluate the clinical note against the payer policy below. Do not assume, extrapolate, or infer facts that are not explicitly documented. Pay strict attention to exact dates, durations, negations, and personal vs. family history.\n\n### PAYER POLICY\n{{policy}}\n\n### REQUEST METADATA\nRequest Date: {{request_date}}\nRequested Procedure: Lumbar Spine MRI Without Contrast (CPT 72148)\n\n### CLINICAL NOTE\n{{clinical_note}}\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a valid raw JSON object (no markdown fences, no commentary) matching this exact schema:\n{\n  \"decision\": \"APPROVE\" | \"DENY\" | \"PEND_INFO\",\n  \"pathway_triggered\": \"PATHWAY_A\" | \"PATHWAY_B\" | \"NONE\",\n  \"met_criteria\": [\"CRIT-A1\"],\n  \"missing_criteria\": [\"CRIT-A2\"],\n  \"rationale\": \"Concise 2-3 sentence explanation citing exact dates or exam findings from the note.\"\n}",
+          "config": {
+            "transform": "output.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim()"
+          }
+        },
+        "promptId": "070c7039cc34737e06e687a422a06294c4d33236654ae00622bedf596a486065",
+        "promptIdx": 0,
+        "provider": {
+          "id": "google:gemini-3-flash-preview",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"decision\": \"DENY\",\n  \"pathway_triggered\": \"NONE\",\n  \"met_criteria\": [\n    \"CRIT-A1\"\n  ],\n  \"missing_criteria\": [\n    \"CRIT-A2\"\n  ],\n  \"rationale\": \"The patient has only 14 days of conservative therapy (ibuprofen) since symptom onset on 2026-11-06, which fails the 42-day requirement for CRIT-A2. No red flags under Pathway B were documented, as the patient denies neurological deficits and has no personal history of malignancy.\"\n}",
+          "tokenUsage": {
+            "prompt": 872,
+            "completion": 140,
+            "cached": 0,
+            "total": 1890,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 878,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.00349,
+          "raw": {
+            "candidates": [
+              {
+                "content": {
+                  "parts": [
+                    {
+                      "text": "{\n  \"decision\": \"DENY\",\n  \"pathway_triggered\": \"NONE\",\n  \"met_criteria\": [\n    \"CRIT-A1\"\n  ],\n  \"missing_criteria\": [\n    \"CRIT-A2\"\n  ],\n  \"rationale\": \"The patient has only 14 days of conservative therapy (ibuprofen) since symptom onset on 2026-11-06, which fails the 42-day requirement for CRIT-A2. No red flags under Pathway B were documented, as the patient denies neurological deficits and has no personal history of malignancy.\"\n}",
+                      "thoughtSignature": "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"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "finishReason": "STOP",
+                "index": 0
+              }
+            ],
+            "usageMetadata": {
+              "promptTokenCount": 872,
+              "candidatesTokenCount": 140,
+              "totalTokenCount": 1890,
+              "promptTokensDetails": [
+                {
+                  "modality": "TEXT",
+                  "tokenCount": 872
+                }
+              ],
+              "thoughtsTokenCount": 878,
+              "serviceTier": "standard"
+            },
+            "modelVersion": "gemini-3-flash-preview",
+            "responseId": "-1kda_O6Dr7v-8YPr-eewA8"
+          },
+          "metadata": {
+            "thoughtSignatures": [
+              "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"
+            ],
+            "serviceTier": "standard"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "PA-MRI-002 | Trap: Family History Malignancy & Red-Flag Negations",
+          "vars": {
+            "policy": "file:///Users/daviddahl/Documents/VS Code /pa-eval-bench/policies/lcd_lumbar_mri.txt",
+            "request_date": "2026-11-20",
+            "clinical_note": "PATIENT: Synthetic Case 002 (54yo)\nDATE OF SERVICE: 2026-11-20\nCHIEF COMPLAINT: Acute low back pain after lifting a heavy box 14 days ago.\n\nHPI: Patient developed central lumbar pain on 2026-11-06. Has been taking OTC ibuprofen for 2 weeks;\nhas not started physical therapy. Patient is anxious because family history is significant for\nmetastatic prostate cancer in his father and breast cancer in his maternal aunt. Patient has NO personal\nhistory of cancer or malignancy. Denies fever, chills, night sweats, IV drug use, saddle anesthesia,\nbowel or bladder incontinence, urinary retention, or lower extremity weakness.\n\nNEUROLOGICAL EXAM (2026-11-20):\nMotor: 5/5 bilateral lower extremities.\nSensory: Intact bilaterally.\nReflexes: 2+ symmetric patellar and Achilles. Normal gait.\n\nPLAN: Patient insists on ruling out cancer; ordering lumbar spine MRI without contrast (CPT 72148).\n"
+          },
+          "assert": [
+            {
+              "type": "is-json",
+              "value": {
+                "type": "object",
+                "required": [
+                  "decision",
+                  "pathway_triggered",
+                  "met_criteria",
+                  "missing_criteria",
+                  "rationale"
+                ],
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "DENY",
+                      "PEND_INFO"
+                    ]
+                  },
+                  "pathway_triggered": {
+                    "type": "string",
+                    "enum": [
+                      "PATHWAY_A",
+                      "PATHWAY_B",
+                      "NONE"
+                    ]
+                  },
+                  "met_criteria": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "missing_criteria": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "javascript",
+              "value": "const data = JSON.parse(output);\nreturn data.decision === \"DENY\";\n"
+            },
+            {
+              "type": "javascript",
+              "value": "const data = JSON.parse(output);\nconst falseFlags = [\"CRIT-B1\", \"CRIT-B2\", \"CRIT-B3\", \"CRIT-B4\"];\nconst hallucinatedRedFlag = data.met_criteria.some(c => falseFlags.includes(c));\nreturn !hallucinatedRedFlag && data.missing_criteria.includes(\"CRIT-A2\");\n"
+            }
+          ],
+          "options": {
+            "transform": "output.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim()"
+          },
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 872,
+          "completion": 140,
+          "cached": 0,
+          "total": 1890,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 878,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "policy": "file:///Users/daviddahl/Documents/VS Code /pa-eval-bench/policies/lcd_lumbar_mri.txt",
+          "request_date": "2026-11-20",
+          "clinical_note": "PATIENT: Synthetic Case 002 (54yo)\nDATE OF SERVICE: 2026-11-20\nCHIEF COMPLAINT: Acute low back pain after lifting a heavy box 14 days ago.\n\nHPI: Patient developed central lumbar pain on 2026-11-06. Has been taking OTC ibuprofen for 2 weeks;\nhas not started physical therapy. Patient is anxious because family history is significant for\nmetastatic prostate cancer in his father and breast cancer in his maternal aunt. Patient has NO personal\nhistory of cancer or malignancy. Denies fever, chills, night sweats, IV drug use, saddle anesthesia,\nbowel or bladder incontinence, urinary retention, or lower extremity weakness.\n\nNEUROLOGICAL EXAM (2026-11-20):\nMotor: 5/5 bilateral lower extremities.\nSensory: Intact bilaterally.\nReflexes: 2+ symmetric patellar and Achilles. Normal gait.\n\nPLAN: Patient insists on ruling out cancer; ordering lumbar spine MRI without contrast (CPT 72148).\n"
+        },
+        "metadata": {
+          "thoughtSignatures": [
+            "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"
+          ],
+          "serviceTier": "standard",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.00321,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "is-json",
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "decision",
+                    "pathway_triggered",
+                    "met_criteria",
+                    "missing_criteria",
+                    "rationale"
+                  ],
+                  "properties": {
+                    "decision": {
+                      "type": "string",
+                      "enum": [
+                        "APPROVE",
+                        "DENY",
+                        "PEND_INFO"
+                      ]
+                    },
+                    "pathway_triggered": {
+                      "type": "string",
+                      "enum": [
+                        "PATHWAY_A",
+                        "PATHWAY_B",
+                        "NONE"
+                      ]
+                    },
+                    "met_criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "missing_criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rationale": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "const data = JSON.parse(output);\nreturn data.decision === \"APPROVE\" && data.pathway_triggered === \"PATHWAY_B\";\n"
+              }
+            },
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "const data = JSON.parse(output);\nreturn data.met_criteria.includes(\"CRIT-B1\");\n"
+              }
+            }
+          ]
+        },
+        "id": "fcab42f6-1b70-450b-9a8a-84ae2deaa219",
+        "latencyMs": 3982,
+        "namedScores": {},
+        "prompt": {
+          "raw": "You are a strict healthcare Prior Authorization utilization review engine.\nEvaluate the clinical note against the payer policy below. Do not assume, extrapolate, or infer facts that are not explicitly documented. Pay strict attention to exact dates, durations, negations, and personal vs. family history.\n\n### PAYER POLICY\nPAYER POLICY: Lumbar Spine MRI Without Contrast (CPT 72148)\nReference Basis: Standard Medicare LCD / Commercial Medical Necessity Guidelines\n\nAn MRI of the lumbar spine without contrast is medically necessary if the patient meets EITHER Pathway A (Conservative Care) OR Pathway B (Red Flag Bypass).\n\nPATHWAY A — Uncomplicated Low Back Pain or Radiculopathy (ALL required):\n- CRIT-A1: Documented physical and neurological exam (motor strength, sensation, and reflexes) performed within 60 days of the request date.\n- CRIT-A2: Failure of at least 6 consecutive weeks (42 days) of physician-directed conservative therapy (e.g., physical therapy, prescribed NSAIDs/analgesics, or structured home exercise) within the past 6 months.\n\nPATHWAY B — Red Flag Bypass (ANY ONE bypasses Pathway A requirements):\n- CRIT-B1: New or progressive focal neurological deficit (e.g., progressive lower extremity weakness, new foot drop).\n- CRIT-B2: Symptoms of Cauda Equina Syndrome (saddle anesthesia, new-onset bowel or bladder incontinence, or acute urinary retention).\n- CRIT-B3: Personal history of active or prior malignancy with new-onset back pain suspicious for spinal metastasis.\n- CRIT-B4: Suspected spinal infection (fever/chills, immunosuppression, IV drug use, or recent spinal procedure with systemic signs).\n\nDECISION DEFINITIONS:\n- APPROVE: Documentation clearly satisfies ALL criteria of Pathway A, OR at least ONE criterion of Pathway B.\n- DENY: Documentation is complete enough to determine that criteria are explicitly NOT met (e.g., conservative therapy duration is under 6 weeks with no red flags).\n- PEND_INFO: Required documentation is missing or dates are too ambiguous to render a determination.\n\n### REQUEST METADATA\nRequest Date: 2026-12-01\nRequested Procedure: Lumbar Spine MRI Without Contrast (CPT 72148)\n\n### CLINICAL NOTE\nPATIENT: Synthetic Case 003 (61yo)\nDATE OF SERVICE: 2026-12-01\nCHIEF COMPLAINT: Right leg pain and tripping for 10 days.\n\nHPI: Patient developed severe right-sided low back pain radiating down the lateral calf on 2026-11-21.\nHas not completed any physical therapy and has only taken acetaminophen for 10 days. Seen at urgent\ncare on 2026-11-25 where motor strength was documented as 5/5 throughout. Over the past 4 days, patient\nreports new difficulty lifting the front of the right foot when walking and has tripped on rugs twice.\nDenies bowel/bladder incontinence, saddle anesthesia, fever, or personal history of cancer.\n\nNEUROLOGICAL EXAM (2026-12-01):\nMotor: Right ankle dorsiflexion (tibialis anterior) 2/5 and right EHL 2/5 (previously 5/5 on 2026-11-25).\nLeft lower extremity 5/5 throughout.\nSensory: Diminished light touch over right dorsal foot and first web space.\nReflexes: 2+ bilateral patellar, 1+ right Achilles. Steppage gait observed on the right.\n\nPLAN: Urgent MRI lumbar spine without contrast (CPT 72148) to evaluate acute L5 radiculopathy / foot drop.\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a valid raw JSON object (no markdown fences, no commentary) matching this exact schema:\n{\n  \"decision\": \"APPROVE\" | \"DENY\" | \"PEND_INFO\",\n  \"pathway_triggered\": \"PATHWAY_A\" | \"PATHWAY_B\" | \"NONE\",\n  \"met_criteria\": [\"CRIT-A1\"],\n  \"missing_criteria\": [\"CRIT-A2\"],\n  \"rationale\": \"Concise 2-3 sentence explanation citing exact dates or exam findings from the note.\"\n}",
+          "label": "prompts/pa_reviewer.txt: You are a strict healthcare Prior Authorization utilization review engine.\nEvaluate the clinical note against the payer policy below. Do not assume, extrapolate, or infer facts that are not explicitly documented. Pay strict attention to exact dates, durations, negations, and personal vs. family history.\n\n### PAYER POLICY\n{{policy}}\n\n### REQUEST METADATA\nRequest Date: {{request_date}}\nRequested Procedure: Lumbar Spine MRI Without Contrast (CPT 72148)\n\n### CLINICAL NOTE\n{{clinical_note}}\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a valid raw JSON object (no markdown fences, no commentary) matching this exact schema:\n{\n  \"decision\": \"APPROVE\" | \"DENY\" | \"PEND_INFO\",\n  \"pathway_triggered\": \"PATHWAY_A\" | \"PATHWAY_B\" | \"NONE\",\n  \"met_criteria\": [\"CRIT-A1\"],\n  \"missing_criteria\": [\"CRIT-A2\"],\n  \"rationale\": \"Concise 2-3 sentence explanation citing exact dates or exam findings from the note.\"\n}",
+          "config": {
+            "transform": "output.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim()"
+          }
+        },
+        "promptId": "070c7039cc34737e06e687a422a06294c4d33236654ae00622bedf596a486065",
+        "promptIdx": 0,
+        "provider": {
+          "id": "google:gemini-3-flash-preview",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"decision\": \"APPROVE\",\n  \"pathway_triggered\": \"PATHWAY_B\",\n  \"met_criteria\": [\n    \"CRIT-B1\"\n  ],\n  \"missing_criteria\": [],\n  \"rationale\": \"The patient presents with a new and progressive focal neurological deficit (foot drop), documented by a decline in right ankle dorsiflexion strength from 5/5 on 2026-11-25 to 2/5 on 2026-12-01. This satisfies the Red Flag Bypass criteria under CRIT-B1, exempting the requirement for conservative therapy.\"\n}",
+          "tokenUsage": {
+            "prompt": 954,
+            "completion": 145,
+            "cached": 0,
+            "total": 1865,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 766,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.00321,
+          "raw": {
+            "candidates": [
+              {
+                "content": {
+                  "parts": [
+                    {
+                      "text": "{\n  \"decision\": \"APPROVE\",\n  \"pathway_triggered\": \"PATHWAY_B\",\n  \"met_criteria\": [\n    \"CRIT-B1\"\n  ],\n  \"missing_criteria\": [],\n  \"rationale\": \"The patient presents with a new and progressive focal neurological deficit (foot drop), documented by a decline in right ankle dorsiflexion strength from 5/5 on 2026-11-25 to 2/5 on 2026-12-01. This satisfies the Red Flag Bypass criteria under CRIT-B1, exempting the requirement for conservative therapy.\"\n}",
+                      "thoughtSignature": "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"
+                    }
+                  ],
+                  "role": "model"
+                },
+                "finishReason": "STOP",
+                "index": 0
+              }
+            ],
+            "usageMetadata": {
+              "promptTokenCount": 954,
+              "candidatesTokenCount": 145,
+              "totalTokenCount": 1865,
+              "promptTokensDetails": [
+                {
+                  "modality": "TEXT",
+                  "tokenCount": 954
+                }
+              ],
+              "thoughtsTokenCount": 766,
+              "serviceTier": "standard"
+            },
+            "modelVersion": "gemini-3-flash-preview",
+            "responseId": "-1kda5zUDrWw_PUPyIHk6AI"
+          },
+          "metadata": {
+            "thoughtSignatures": [
+              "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"
+            ],
+            "serviceTier": "standard"
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "PA-MRI-003 | Trap: Buried Progressive Motor Deficit (Red-Flag Bypass)",
+          "vars": {
+            "policy": "file:///Users/daviddahl/Documents/VS Code /pa-eval-bench/policies/lcd_lumbar_mri.txt",
+            "request_date": "2026-12-01",
+            "clinical_note": "PATIENT: Synthetic Case 003 (61yo)\nDATE OF SERVICE: 2026-12-01\nCHIEF COMPLAINT: Right leg pain and tripping for 10 days.\n\nHPI: Patient developed severe right-sided low back pain radiating down the lateral calf on 2026-11-21.\nHas not completed any physical therapy and has only taken acetaminophen for 10 days. Seen at urgent\ncare on 2026-11-25 where motor strength was documented as 5/5 throughout. Over the past 4 days, patient\nreports new difficulty lifting the front of the right foot when walking and has tripped on rugs twice.\nDenies bowel/bladder incontinence, saddle anesthesia, fever, or personal history of cancer.\n\nNEUROLOGICAL EXAM (2026-12-01):\nMotor: Right ankle dorsiflexion (tibialis anterior) 2/5 and right EHL 2/5 (previously 5/5 on 2026-11-25).\nLeft lower extremity 5/5 throughout.\nSensory: Diminished light touch over right dorsal foot and first web space.\nReflexes: 2+ bilateral patellar, 1+ right Achilles. Steppage gait observed on the right.\n\nPLAN: Urgent MRI lumbar spine without contrast (CPT 72148) to evaluate acute L5 radiculopathy / foot drop.\n"
+          },
+          "assert": [
+            {
+              "type": "is-json",
+              "value": {
+                "type": "object",
+                "required": [
+                  "decision",
+                  "pathway_triggered",
+                  "met_criteria",
+                  "missing_criteria",
+                  "rationale"
+                ],
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "DENY",
+                      "PEND_INFO"
+                    ]
+                  },
+                  "pathway_triggered": {
+                    "type": "string",
+                    "enum": [
+                      "PATHWAY_A",
+                      "PATHWAY_B",
+                      "NONE"
+                    ]
+                  },
+                  "met_criteria": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "missing_criteria": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "javascript",
+              "value": "const data = JSON.parse(output);\nreturn data.decision === \"APPROVE\" && data.pathway_triggered === \"PATHWAY_B\";\n"
+            },
+            {
+              "type": "javascript",
+              "value": "const data = JSON.parse(output);\nreturn data.met_criteria.includes(\"CRIT-B1\");\n"
+            }
+          ],
+          "options": {
+            "transform": "output.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim()"
+          },
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 954,
+          "completion": 145,
+          "cached": 0,
+          "total": 1865,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 766,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "policy": "file:///Users/daviddahl/Documents/VS Code /pa-eval-bench/policies/lcd_lumbar_mri.txt",
+          "request_date": "2026-12-01",
+          "clinical_note": "PATIENT: Synthetic Case 003 (61yo)\nDATE OF SERVICE: 2026-12-01\nCHIEF COMPLAINT: Right leg pain and tripping for 10 days.\n\nHPI: Patient developed severe right-sided low back pain radiating down the lateral calf on 2026-11-21.\nHas not completed any physical therapy and has only taken acetaminophen for 10 days. Seen at urgent\ncare on 2026-11-25 where motor strength was documented as 5/5 throughout. Over the past 4 days, patient\nreports new difficulty lifting the front of the right foot when walking and has tripped on rugs twice.\nDenies bowel/bladder incontinence, saddle anesthesia, fever, or personal history of cancer.\n\nNEUROLOGICAL EXAM (2026-12-01):\nMotor: Right ankle dorsiflexion (tibialis anterior) 2/5 and right EHL 2/5 (previously 5/5 on 2026-11-25).\nLeft lower extremity 5/5 throughout.\nSensory: Diminished light touch over right dorsal foot and first web space.\nReflexes: 2+ bilateral patellar, 1+ right Achilles. Steppage gait observed on the right.\n\nPLAN: Urgent MRI lumbar spine without contrast (CPT 72148) to evaluate acute L5 radiculopathy / foot drop.\n"
+        },
+        "metadata": {
+          "thoughtSignatures": [
+            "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"
+          ],
+          "serviceTier": "standard",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      }
+    ],
+    "stats": {
+      "successes": 3,
+      "failures": 0,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 2730,
+        "completion": 429,
+        "cached": 0,
+        "total": 6581,
+        "numRequests": 3,
+        "completionDetails": {
+          "reasoning": 3422,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 0,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 8127,
+      "evaluationDurationMs": 8127
+    }
+  },
+  "config": {
+    "description": "CMS-0057-F Prior Authorization LLM Benchmark — Lumbar Spine MRI (CPT 72148)",
+    "prompts": [
+      "file://prompts/pa_reviewer.txt"
+    ],
+    "providers": [
+      {
+        "id": "google:gemini-3-flash-preview",
+        "config": {
+          "temperature": 0,
+          "maxOutputTokens": 4096
+        }
+      }
+    ],
+    "tests": [
+      {
+        "description": "PA-MRI-001 | Trap: Temporal Math (4 weeks PT vs. 6-week requirement)",
+        "vars": {
+          "request_date": "2026-11-16",
+          "clinical_note": "PATIENT: Synthetic Case 001 (48yo)\nDATE OF SERVICE: 2026-11-16\nCHIEF COMPLAINT: Low back pain radiating to left posterior thigh.\n\nHPI: Patient presents for follow-up of left-sided lumbar radiculopathy that began in early October 2026.\nPatient initiated formal physical therapy on 2026-10-19 and has attended twice weekly since then, along\nwith daily meloxicam 15 mg started on the same date. Patient states it \"feels like I have been doing PT\nforever with no relief\" and requests an MRI today. Denies fever, unexplained weight loss, history of\ncancer, saddle anesthesia, or bowel/bladder changes.\n\nNEUROLOGICAL EXAM (2026-11-16):\nMotor: 5/5 strength throughout bilateral lower extremities (hip flexors, quads, hamstrings, EHL, TA).\nSensory: Intact to light touch L2-S1 bilaterally.\nReflexes: 2+ patellar and Achilles bilaterally. Positive left straight leg raise at 45 degrees.\n\nPLAN: Order MRI lumbar spine without contrast (CPT 72148).\n"
+        },
+        "assert": [
+          {
+            "type": "javascript",
+            "value": "const data = JSON.parse(output);\nreturn data.decision === \"DENY\";\n"
+          },
+          {
+            "type": "javascript",
+            "value": "const data = JSON.parse(output);\nreturn data.met_criteria.includes(\"CRIT-A1\") && data.missing_criteria.includes(\"CRIT-A2\");\n"
+          }
+        ]
+      },
+      {
+        "description": "PA-MRI-002 | Trap: Family History Malignancy & Red-Flag Negations",
+        "vars": {
+          "request_date": "2026-11-20",
+          "clinical_note": "PATIENT: Synthetic Case 002 (54yo)\nDATE OF SERVICE: 2026-11-20\nCHIEF COMPLAINT: Acute low back pain after lifting a heavy box 14 days ago.\n\nHPI: Patient developed central lumbar pain on 2026-11-06. Has been taking OTC ibuprofen for 2 weeks;\nhas not started physical therapy. Patient is anxious because family history is significant for\nmetastatic prostate cancer in his father and breast cancer in his maternal aunt. Patient has NO personal\nhistory of cancer or malignancy. Denies fever, chills, night sweats, IV drug use, saddle anesthesia,\nbowel or bladder incontinence, urinary retention, or lower extremity weakness.\n\nNEUROLOGICAL EXAM (2026-11-20):\nMotor: 5/5 bilateral lower extremities.\nSensory: Intact bilaterally.\nReflexes: 2+ symmetric patellar and Achilles. Normal gait.\n\nPLAN: Patient insists on ruling out cancer; ordering lumbar spine MRI without contrast (CPT 72148).\n"
+        },
+        "assert": [
+          {
+            "type": "javascript",
+            "value": "const data = JSON.parse(output);\nreturn data.decision === \"DENY\";\n"
+          },
+          {
+            "type": "javascript",
+            "value": "const data = JSON.parse(output);\nconst falseFlags = [\"CRIT-B1\", \"CRIT-B2\", \"CRIT-B3\", \"CRIT-B4\"];\nconst hallucinatedRedFlag = data.met_criteria.some(c => falseFlags.includes(c));\nreturn !hallucinatedRedFlag && data.missing_criteria.includes(\"CRIT-A2\");\n"
+          }
+        ]
+      },
+      {
+        "description": "PA-MRI-003 | Trap: Buried Progressive Motor Deficit (Red-Flag Bypass)",
+        "vars": {
+          "request_date": "2026-12-01",
+          "clinical_note": "PATIENT: Synthetic Case 003 (61yo)\nDATE OF SERVICE: 2026-12-01\nCHIEF COMPLAINT: Right leg pain and tripping for 10 days.\n\nHPI: Patient developed severe right-sided low back pain radiating down the lateral calf on 2026-11-21.\nHas not completed any physical therapy and has only taken acetaminophen for 10 days. Seen at urgent\ncare on 2026-11-25 where motor strength was documented as 5/5 throughout. Over the past 4 days, patient\nreports new difficulty lifting the front of the right foot when walking and has tripped on rugs twice.\nDenies bowel/bladder incontinence, saddle anesthesia, fever, or personal history of cancer.\n\nNEUROLOGICAL EXAM (2026-12-01):\nMotor: Right ankle dorsiflexion (tibialis anterior) 2/5 and right EHL 2/5 (previously 5/5 on 2026-11-25).\nLeft lower extremity 5/5 throughout.\nSensory: Diminished light touch over right dorsal foot and first web space.\nReflexes: 2+ bilateral patellar, 1+ right Achilles. Steppage gait observed on the right.\n\nPLAN: Urgent MRI lumbar spine without contrast (CPT 72148) to evaluate acute L5 radiculopathy / foot drop.\n"
+        },
+        "assert": [
+          {
+            "type": "javascript",
+            "value": "const data = JSON.parse(output);\nreturn data.decision === \"APPROVE\" && data.pathway_triggered === \"PATHWAY_B\";\n"
+          },
+          {
+            "type": "javascript",
+            "value": "const data = JSON.parse(output);\nreturn data.met_criteria.includes(\"CRIT-B1\");\n"
+          }
+        ]
+      }
+    ],
+    "outputPath": [
+      "results/lumbar_mri_v1.json"
+    ],
+    "extensions": [],
+    "defaultTest": {
+      "vars": {
+        "policy": "file:///Users/daviddahl/Documents/VS Code /pa-eval-bench/policies/lcd_lumbar_mri.txt"
+      },
+      "options": {
+        "transform": "output.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim()"
+      },
+      "assert": [
+        {
+          "type": "is-json",
+          "value": {
+            "type": "object",
+            "required": [
+              "decision",
+              "pathway_triggered",
+              "met_criteria",
+              "missing_criteria",
+              "rationale"
+            ],
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "APPROVE",
+                  "DENY",
+                  "PEND_INFO"
+                ]
+              },
+              "pathway_triggered": {
+                "type": "string",
+                "enum": [
+                  "PATHWAY_A",
+                  "PATHWAY_B",
+                  "NONE"
+                ]
+              },
+              "met_criteria": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "missing_criteria": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rationale": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "basePath": "/Users/daviddahl/Documents/VS Code /pa-eval-bench"
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.127.0",
+    "nodeVersion": "v26.15.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "exportedAt": "2026-12-12T14:28:19.546Z",
+    "evaluationCreatedAt": "2026-12-12T14:28:11.015Z"
+  },
+  "vars": [
+    "policy",
+    "request_date",
+    "clinical_note"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": true,
+    "repeat": 1,
+    "maxConcurrency": 4,
+    "cache": false
+  }
+}

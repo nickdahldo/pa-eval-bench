@@ -4,19 +4,12 @@ prompts:
   - file://prompts/pa_reviewer.txt
 
 providers:
-  - id: openai:gpt-6-luna
-    config:
-      reasoning:
-        effort: low
-      max_output_tokens: 1024
-  - id: anthropic:messages:claude-sonnet-5
-    config:
-      max_tokens: 1024
-      temperature: 0
-  - id: google:gemini-3.8-flash
+  - id: google:gemini-3-flash-preview
     config:
       temperature: 0
-      maxOutputTokens: 1024
+      maxOutputTokens: 4096
+
+
 
 defaultTest:
   vars:
