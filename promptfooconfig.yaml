@@ -1,0 +1,52 @@
+description: "CMS-0057-F Prior Authorization LLM Benchmark — Lumbar Spine MRI (CPT 72148)"
+
+prompts:
+  - file://prompts/pa_reviewer.txt
+
+providers:
+  - id: openai:gpt-6-luna
+    config:
+      reasoning:
+        effort: low
+      max_output_tokens: 1024
+  - id: anthropic:messages:claude-sonnet-5
+    config:
+      max_tokens: 1024
+      temperature: 0
+  - id: google:gemini-3.8-flash
+    config:
+      temperature: 0
+      maxOutputTokens: 1024
+
+defaultTest:
+  vars:
+    policy: file://policies/lcd_lumbar_mri.txt
+  options:
+    # Strip accidental ```json wrappers before running JSON schema checks
+    transform: "output.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim()"
+  assert:
+    # Deterministic JSON Schema enforcement on every test case
+    - type: is-json
+      value:
+        type: object
+        required: ["decision", "pathway_triggered", "met_criteria", "missing_criteria", "rationale"]
+        properties:
+          decision:
+            type: string
+            enum: ["APPROVE", "DENY", "PEND_INFO"]
+          pathway_triggered:
+            type: string
+            enum: ["PATHWAY_A", "PATHWAY_B", "NONE"]
+          met_criteria:
+            type: array
+            items:
+              type: string
+          missing_criteria:
+            type: array
+            items:
+              type: string
+          rationale:
+            type: string
+
+tests:
+  - file://tests/lumbar_mri.yaml

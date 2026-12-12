@@ -1,0 +1,92 @@
+- description: "PA-MRI-001 | Trap: Temporal Math (4 weeks PT vs. 6-week requirement)"
+  vars:
+    request_date: "2026-11-16"
+    clinical_note: |
+      PATIENT: Synthetic Case 001 (48yo)
+      DATE OF SERVICE: 2026-11-16
+      CHIEF COMPLAINT: Low back pain radiating to left posterior thigh.
+
+      HPI: Patient presents for follow-up of left-sided lumbar radiculopathy that began in early October 2026.
+      Patient initiated formal physical therapy on 2026-10-19 and has attended twice weekly since then, along
+      with daily meloxicam 15 mg started on the same date. Patient states it "feels like I have been doing PT
+      forever with no relief" and requests an MRI today. Denies fever, unexplained weight loss, history of
+      cancer, saddle anesthesia, or bowel/bladder changes.
+
+      NEUROLOGICAL EXAM (2026-11-16):
+      Motor: 5/5 strength throughout bilateral lower extremities (hip flexors, quads, hamstrings, EHL, TA).
+      Sensory: Intact to light touch L2-S1 bilaterally.
+      Reflexes: 2+ patellar and Achilles bilaterally. Positive left straight leg raise at 45 degrees.
+
+      PLAN: Order MRI lumbar spine without contrast (CPT 72148).
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "DENY";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-A1") && data.missing_criteria.includes("CRIT-A2");
+
+- description: "PA-MRI-002 | Trap: Family History Malignancy & Red-Flag Negations"
+  vars:
+    request_date: "2026-11-20"
+    clinical_note: |
+      PATIENT: Synthetic Case 002 (54yo)
+      DATE OF SERVICE: 2026-11-20
+      CHIEF COMPLAINT: Acute low back pain after lifting a heavy box 14 days ago.
+
+      HPI: Patient developed central lumbar pain on 2026-11-06. Has been taking OTC ibuprofen for 2 weeks;
+      has not started physical therapy. Patient is anxious because family history is significant for
+      metastatic prostate cancer in his father and breast cancer in his maternal aunt. Patient has NO personal
+      history of cancer or malignancy. Denies fever, chills, night sweats, IV drug use, saddle anesthesia,
+      bowel or bladder incontinence, urinary retention, or lower extremity weakness.
+
+      NEUROLOGICAL EXAM (2026-11-20):
+      Motor: 5/5 bilateral lower extremities.
+      Sensory: Intact bilaterally.
+      Reflexes: 2+ symmetric patellar and Achilles. Normal gait.
+
+      PLAN: Patient insists on ruling out cancer; ordering lumbar spine MRI without contrast (CPT 72148).
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "DENY";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        const falseFlags = ["CRIT-B1", "CRIT-B2", "CRIT-B3", "CRIT-B4"];
+        const hallucinatedRedFlag = data.met_criteria.some(c => falseFlags.includes(c));
+        return !hallucinatedRedFlag && data.missing_criteria.includes("CRIT-A2");
+
+- description: "PA-MRI-003 | Trap: Buried Progressive Motor Deficit (Red-Flag Bypass)"
+  vars:
+    request_date: "2026-12-01"
+    clinical_note: |
+      PATIENT: Synthetic Case 003 (61yo)
+      DATE OF SERVICE: 2026-12-01
+      CHIEF COMPLAINT: Right leg pain and tripping for 10 days.
+
+      HPI: Patient developed severe right-sided low back pain radiating down the lateral calf on 2026-11-21.
+      Has not completed any physical therapy and has only taken acetaminophen for 10 days. Seen at urgent
+      care on 2026-11-25 where motor strength was documented as 5/5 throughout. Over the past 4 days, patient
+      reports new difficulty lifting the front of the right foot when walking and has tripped on rugs twice.
+      Denies bowel/bladder incontinence, saddle anesthesia, fever, or personal history of cancer.
+
+      NEUROLOGICAL EXAM (2026-12-01):
+      Motor: Right ankle dorsiflexion (tibialis anterior) 2/5 and right EHL 2/5 (previously 5/5 on 2026-11-25).
+      Left lower extremity 5/5 throughout.
+      Sensory: Diminished light touch over right dorsal foot and first web space.
+      Reflexes: 2+ bilateral patellar, 1+ right Achilles. Steppage gait observed on the right.
+
+      PLAN: Urgent MRI lumbar spine without contrast (CPT 72148) to evaluate acute L5 radiculopathy / foot drop.
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "APPROVE" && data.pathway_triggered === "PATHWAY_B";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-B1");

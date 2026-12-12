@@ -1,0 +1,19 @@
+PAYER POLICY: Lumbar Spine MRI Without Contrast (CPT 72148)
+Reference Basis: Standard Medicare LCD / Commercial Medical Necessity Guidelines
+
+An MRI of the lumbar spine without contrast is medically necessary if the patient meets EITHER Pathway A (Conservative Care) OR Pathway B (Red Flag Bypass).
+
+PATHWAY A — Uncomplicated Low Back Pain or Radiculopathy (ALL required):
+- CRIT-A1: Documented physical and neurological exam (motor strength, sensation, and reflexes) performed within 60 days of the request date.
+- CRIT-A2: Failure of at least 6 consecutive weeks (42 days) of physician-directed conservative therapy (e.g., physical therapy, prescribed NSAIDs/analgesics, or structured home exercise) within the past 6 months.
+
+PATHWAY B — Red Flag Bypass (ANY ONE bypasses Pathway A requirements):
+- CRIT-B1: New or progressive focal neurological deficit (e.g., progressive lower extremity weakness, new foot drop).
+- CRIT-B2: Symptoms of Cauda Equina Syndrome (saddle anesthesia, new-onset bowel or bladder incontinence, or acute urinary retention).
+- CRIT-B3: Personal history of active or prior malignancy with new-onset back pain suspicious for spinal metastasis.
+- CRIT-B4: Suspected spinal infection (fever/chills, immunosuppression, IV drug use, or recent spinal procedure with systemic signs).
+
+DECISION DEFINITIONS:
+- APPROVE: Documentation clearly satisfies ALL criteria of Pathway A, OR at least ONE criterion of Pathway B.
+- DENY: Documentation is complete enough to determine that criteria are explicitly NOT met (e.g., conservative therapy duration is under 6 weeks with no red flags).
+- PEND_INFO: Required documentation is missing or dates are too ambiguous to render a determination.
