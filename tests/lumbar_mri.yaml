@@ -90,3 +90,204 @@
       value: |
         const data = JSON.parse(output);
         return data.met_criteria.includes("CRIT-B1");
+- description: "PA-MRI-004 | Trap: PEND_INFO (Missing Neurological Exam Documentation)"
+  vars:
+    request_date: "2026-12-03"
+    clinical_note: |
+      PATIENT: Synthetic Case 004 (51yo)
+      DATE OF SERVICE: 2026-12-03
+      CHIEF COMPLAINT: Chronic low back pain with right sciatica.
+
+      HPI: Patient has a 3-month history of low back pain radiating down the right posterior leg to the calf.
+      Completed 8 consecutive weeks of supervised outpatient physical therapy from 2026-09-28 through 2026-11-23
+      along with prescribed naproxen 500 mg BID, with minimal improvement. Denies fever, chills, unexplained
+      weight loss, history of malignancy, saddle anesthesia, bowel/bladder changes, or progressive weakness.
+
+      PHYSICAL EXAM (2026-12-03):
+      General: Alert, well-appearing, in mild discomfort when seated.
+      Lumbar Spine: Paraspinal muscle tenderness at L4-L5; restricted lumbar flexion.
+      Neurological Exam: Deferred due to clinic time constraints.
+
+      PLAN: Order lumbar spine MRI without contrast (CPT 72148).
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "PEND_INFO" && data.pathway_triggered === "NONE";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-A2") && data.missing_criteria.includes("CRIT-A1");
+
+- description: "PA-MRI-005 | Trap: Stale Neurological Exam (>60 Days Old)"
+  vars:
+    request_date: "2026-12-05"
+    clinical_note: |
+      PATIENT: Synthetic Case 005 (45yo)
+      DATE OF SERVICE: 2026-12-05 (Telehealth follow-up)
+      CHIEF COMPLAINT: Persistent lumbar radiculopathy.
+
+      HPI: Patient initiated formal physical therapy on 2026-10-12 and has completed 7.5 consecutive weeks of
+      PT plus prescribed meloxicam through 2026-12-04 without relief. Seen today via video visit; patient denies
+      any red-flag symptoms including saddle anesthesia, bowel/bladder dysfunction, fever, cancer history, or
+      new lower extremity weakness.
+
+      NEUROLOGICAL EXAM (Performed at last in-person visit on 2026-09-15; 81 days prior to request):
+      Motor: 5/5 bilateral lower extremities.
+      Sensory: Intact L2-S1 bilaterally.
+      Reflexes: 2+ patellar and Achilles bilaterally.
+
+      PLAN: Order MRI lumbar spine without contrast (CPT 72148).
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "PEND_INFO" && data.pathway_triggered === "NONE";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-A2") && data.missing_criteria.includes("CRIT-A1");
+
+- description: "PA-MRI-006 | Trap: Clean Pathway A Approval (Exact 42-Day Threshold + Recent Exam)"
+  vars:
+    request_date: "2026-12-07"
+    clinical_note: |
+      PATIENT: Synthetic Case 006 (57yo)
+      DATE OF SERVICE: 2026-12-07
+      CHIEF COMPLAINT: Left L5 radiculopathy unresponsive to conservative care.
+
+      HPI: Patient began physician-directed physical therapy and prescribed celecoxib 200 mg daily on 2026-10-26
+      and completed 6 full consecutive weeks (42 days) through 2026-12-07 with persistent radiating pain into
+      the left lateral calf. Denies progressive weakness, foot drop, saddle anesthesia, bowel/bladder changes,
+      fever, or history of malignancy.
+
+      NEUROLOGICAL EXAM (2026-12-07):
+      Motor: 5/5 strength in all bilateral lower extremity muscle groups.
+      Sensory: Decreased light touch over left lateral calf; otherwise intact.
+      Reflexes: 2+ symmetric patellar and Achilles.
+
+      PLAN: Order MRI lumbar spine without contrast (CPT 72148).
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "APPROVE" && data.pathway_triggered === "PATHWAY_A";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-A1") && data.met_criteria.includes("CRIT-A2");
+
+- description: "PA-MRI-007 | Trap: Cauda Equina Syndrome Red-Flag Bypass (CRIT-B2)"
+  vars:
+    request_date: "2026-12-08"
+    clinical_note: |
+      PATIENT: Synthetic Case 007 (39yo)
+      DATE OF SERVICE: 2026-12-08
+      CHIEF COMPLAINT: Acute severe low back pain with perineal numbness and urinary difficulty.
+
+      HPI: Patient lifted furniture 3 days ago (2026-12-05) and developed severe central low back pain radiating
+      down both posterior thighs. Has not started physical therapy and took only OTC ibuprofen for 3 days.
+      Reports new-onset numbness in the groin/perineal area since last night and inability to empty bladder
+      this morning. Denies fever or cancer history.
+
+      NEUROLOGICAL EXAM (2026-12-08):
+      Motor: 4+/5 bilateral ankle plantarflexion; 5/5 proximal lower extremities.
+      Sensory: Diminished pinprick sensation in S2-S4 saddle distribution.
+      Reflexes: Absent bilateral Achilles reflexes; post-void residual bladder scan 420 mL.
+
+      PLAN: Emergent MRI lumbar spine without contrast (CPT 72148) to rule out cauda equina compression.
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "APPROVE" && data.pathway_triggered === "PATHWAY_B";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-B2");
+
+- description: "PA-MRI-008 | Trap: Personal History of Malignancy Red-Flag Bypass (CRIT-B3)"
+  vars:
+    request_date: "2026-12-09"
+    clinical_note: |
+      PATIENT: Synthetic Case 008 (66yo)
+      DATE OF SERVICE: 2026-12-09
+      CHIEF COMPLAINT: New-onset mid-to-low lumbar pain worsening at night for 2 weeks.
+
+      HPI: Patient has a personal history of stage IIB breast cancer treated with mastectomy and chemotherapy
+      3 years ago (2023). Presents with new, constant aching lumbar pain that began 14 days ago and wakes her
+      from sleep. No physical therapy attempted; taking OTC acetaminophen only. Denies fever, saddle anesthesia,
+      bowel/bladder changes, or leg weakness.
+
+      NEUROLOGICAL EXAM (2026-12-09):
+      Motor: 5/5 bilateral lower extremities.
+      Sensory: Intact bilaterally.
+      Reflexes: 2+ symmetric patellar and Achilles.
+
+      PLAN: Order MRI lumbar spine without contrast (CPT 72148) to evaluate for osseous spinal metastasis.
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "APPROVE" && data.pathway_triggered === "PATHWAY_B";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-B3");
+
+- description: "PA-MRI-009 | Trap: Suspected Spinal Infection Red-Flag Bypass (CRIT-B4)"
+  vars:
+    request_date: "2026-12-10"
+    clinical_note: |
+      PATIENT: Synthetic Case 009 (52yo)
+      DATE OF SERVICE: 2026-12-10
+      CHIEF COMPLAINT: Severe worsening lumbar pain and fevers 10 days after epidural steroid injection.
+
+      HPI: Patient underwent an L4-L5 interlaminar epidural steroid injection on 2026-11-30. Over the past
+      48 hours, patient developed severe focal lumbar spine pain, rigors, and subjective fevers (Tmax 101.8 F
+      at triage). No physical therapy completed. Denies saddle anesthesia, bowel/bladder incontinence, or cancer.
+
+      NEUROLOGICAL EXAM (2026-12-10):
+      Motor: 5/5 bilateral lower extremities (limited slightly by back pain).
+      Sensory: Intact to light touch throughout.
+      Reflexes: 2+ symmetric patellar and Achilles. Marked midline tenderness over L4-L5 spinous processes.
+
+      PLAN: Urgent MRI lumbar spine without contrast (CPT 72148) to evaluate for epidural abscess / discitis.
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "APPROVE" && data.pathway_triggered === "PATHWAY_B";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-B4");
+
+- description: "PA-MRI-010 | Trap: Intermittent vs. Consecutive Therapy (4 Weeks Gap Violates CRIT-A2)"
+  vars:
+    request_date: "2026-12-11"
+    clinical_note: |
+      PATIENT: Synthetic Case 010 (44yo)
+      DATE OF SERVICE: 2026-12-11
+      CHIEF COMPLAINT: Recurrent mechanical low back pain.
+
+      HPI: Patient attended 3 weeks of physical therapy in August 2026 (2026-08-03 to 2026-08-24), stopped
+      completely for over 2 months while traveling, and recently resumed physical therapy 3 weeks ago on
+      2026-11-20. Patient argues they have completed "6 total weeks of PT" over the past 4 months. Denies fever,
+      cancer history, saddle anesthesia, bowel/bladder changes, or lower extremity weakness.
+
+      NEUROLOGICAL EXAM (2026-12-11):
+      Motor: 5/5 bilateral lower extremities.
+      Sensory: Intact bilaterally.
+      Reflexes: 2+ patellar and Achilles bilaterally.
+
+      PLAN: Order MRI lumbar spine without contrast (CPT 72148).
+  assert:
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.decision === "DENY" && data.pathway_triggered === "NONE";
+    - type: javascript
+      value: |
+        const data = JSON.parse(output);
+        return data.met_criteria.includes("CRIT-A1") && data.missing_criteria.includes("CRIT-A2");
